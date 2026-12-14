@@ -1,0 +1,1783 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>  إدارة الانتظار   — ابتدائية محمد بن عبدالوهاب</title>
+  <style>
+    :root {
+      --bg: #f4f7f5;
+      --card: #ffffff;
+      --primary: #0f5c3e;
+      --primary-light: #e6f2ed;
+      --accent: #b45309;
+      --accent-bg: #fef3c7;
+      --adv-bg: #eff6ff;
+      --adv-border: #93c5fd;
+      --adv-text: #1d4ed8;
+      --ext-bg: #f5f3ff;
+      --ext-border: #c4b5fd;
+      --ext-text: #5b21b6;
+      --danger: #b91c1c;
+      --danger-bg: #fee2e2;
+      --muted: #5f6d66;
+      --border: #dce5e0;
+      --success: #15803d;
+      --success-bg: #dcfce7;
+    }
+    * { box-sizing: border-box; font-family: "Segoe UI", Tahoma, Arial, sans-serif; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: #16221c;
+      line-height: 1.5;
+    }
+    header {
+      background: linear-gradient(135deg, #0b4630, #16734e);
+      color: #fff;
+      padding: 18px 24px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    }
+    header .wrap {
+      max-width: 1460px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    header h1 { margin: 0; font-size: 1.35rem; }
+    header p { margin: 4px 0 0; font-size: 0.88rem; opacity: 0.92; }
+
+    .header-mk {
+      font-weight: 800;
+      font-size: 0.5rem;
+      letter-spacing: 0.08em;
+      color: #ffffff;
+      opacity: 0.96;
+      padding: 4px 2px;
+      user-select: none;
+    }
+
+    .badge-info {
+      background: rgba(255,255,255,0.16);
+      border: 1px solid rgba(255,255,255,0.28);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+    }
+    .container {
+      max-width: 1460px;
+      margin: 20px auto;
+      padding: 0 16px 40px;
+    }
+    .error-banner {
+      display: none;
+      background: #fef2f2;
+      border: 1px solid #fca5a5;
+      color: #991b1b;
+      padding: 12px 16px;
+      border-radius: 10px;
+      margin-bottom: 14px;
+      font-weight: 700;
+      font-size: 0.9rem;
+    }
+    .top-controls {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 12px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+    label { display: block; font-weight: 700; font-size: 0.86rem; margin-bottom: 6px; color: #1f2e27; }
+    select, input[type="text"], button {
+      font-size: 0.9rem;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      padding: 8px 12px;
+    }
+    select, input[type="text"] {
+      width: 100%;
+      background: #fff;
+    }
+    button {
+      cursor: pointer;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      font-weight: 700;
+      transition: 0.15s ease;
+    }
+    button:hover { filter: brightness(1.08); }
+    button.secondary {
+      background: #fff;
+      color: var(--primary);
+      border: 1px solid var(--primary);
+    }
+    button.danger {
+      background: var(--danger);
+      color: #fff;
+    }
+    button.small {
+      padding: 4px 9px;
+      font-size: 0.78rem;
+      border-radius: 6px;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 420px 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+    @media (max-width: 1050px) {
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+    .card h2 {
+      margin: 0 0 12px;
+      font-size: 1.03rem;
+      color: var(--primary);
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .adv-banner {
+      background: var(--adv-bg);
+      border: 1px solid var(--adv-border);
+      color: var(--adv-text);
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      font-size: 0.88rem;
+    }
+    .adv-item {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      background: #fff;
+      border: 1px solid #bfdbfe;
+      border-radius: 8px;
+      padding: 8px 10px;
+      margin-top: 8px;
+      color: #1e293b;
+    }
+    .absent-list, .excl-manage-list {
+      max-height: 240px;
+      overflow-y: auto;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .chk-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: #f9fbfa;
+      border: 1px solid #e5ece8;
+      padding: 6px 8px;
+      border-radius: 7px;
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+    .chk-item input { cursor: pointer; }
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--danger-bg);
+      color: var(--danger);
+      border: 1px solid #fecaca;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+    .chip.excl {
+      background: #f1f5f9;
+      color: #334155;
+      border-color: #cbd5e1;
+    }
+    .chip.ext {
+      background: var(--ext-bg);
+      color: var(--ext-text);
+      border-color: var(--ext-border);
+    }
+    .chip .remove-x {
+      cursor: pointer;
+      font-weight: 900;
+      padding: 0 2px;
+    }
+    .ext-pill {
+      background: var(--ext-bg);
+      color: var(--ext-text);
+      border: 1px solid var(--ext-border);
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+    .periods-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+      gap: 14px;
+    }
+    .period-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .period-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px dashed var(--border);
+      padding-bottom: 8px;
+      gap: 6px;
+    }
+    .period-title { font-weight: 800; font-size: 1rem; color: var(--primary); }
+    .absent-pill {
+      background: var(--danger-bg);
+      color: var(--danger);
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+    .adv-pill {
+      background: var(--adv-bg);
+      color: var(--adv-text);
+      border: 1px solid var(--adv-border);
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+    .slot-card {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      background: #fcfdfb;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .slot-card.active-slot {
+      border-color: var(--primary);
+      background: #f3faf6;
+    }
+    .slot-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.85rem;
+    }
+    .assigned-box {
+      background: var(--success-bg);
+      border: 1px solid #86efac;
+      color: #14532d;
+      padding: 7px 10px;
+      border-radius: 8px;
+      font-size: 0.84rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .empty-slot {
+      background: #f8fafc;
+      border: 1px dashed #cbd5e1;
+      color: var(--muted);
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+    }
+    .cand-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 8px;
+      border: 1px solid #edf2ef;
+      border-radius: 8px;
+      font-size: 0.83rem;
+      background: #fff;
+    }
+    .cand-row.warn {
+      background: #fffbeb;
+      border-color: #fde68a;
+    }
+    .cand-row.external-cand {
+      background: #faf8ff;
+      border-color: #ddd6fe;
+    }
+    .cand-meta {
+      color: var(--muted);
+      font-size: 0.74rem;
+    }
+    .warn-tag {
+      color: var(--accent);
+      font-weight: 700;
+      font-size: 0.73rem;
+    }
+    .summary-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.83rem;
+      margin-top: 8px;
+    }
+    .summary-table th, .summary-table td {
+      border: 1px solid var(--border);
+      padding: 7px 9px;
+      text-align: right;
+      vertical-align: top;
+    }
+    .summary-table th {
+      background: var(--primary-light);
+      color: var(--primary);
+    }
+    .actions-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .inline-add {
+      display: flex;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .helper-note {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #fff; }
+      .card, .period-box, .adv-banner, .slot-card { break-inside: avoid; }
+    }
+      .day-schedule-card {
+      margin-top: 18px;
+    }
+    .day-schedule-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    .day-schedule-toolbar input[type="text"] {
+      max-width: 240px;
+      padding: 6px 10px;
+      font-size: 0.84rem;
+    }
+    .day-schedule-toolbar select {
+      width: auto;
+      padding: 6px 10px;
+      font-size: 0.84rem;
+    }
+    .table-scroll {
+      overflow-x: auto;
+      max-height: 520px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+    .day-sched-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.82rem;
+      background: #fff;
+    }
+    .day-sched-table th {
+      position: sticky;
+      top: 0;
+      background: var(--primary);
+      color: #fff;
+      padding: 8px 10px;
+      border: 1px solid #1b7a55;
+      text-align: center;
+      z-index: 2;
+      white-space: nowrap;
+    }
+    .day-sched-table th:first-child {
+      text-align: right;
+    }
+    .day-sched-table td {
+      padding: 6px 8px;
+      border: 1px solid var(--border);
+      text-align: center;
+      vertical-align: middle;
+    }
+    .day-sched-table td.teacher-name-cell {
+      text-align: right;
+      font-weight: 700;
+      white-space: nowrap;
+      background: #fcfdfb;
+    }
+    .day-sched-table tr.row-absent td {
+      background: #fef2f2;
+      color: #991b1b;
+    }
+    .day-sched-table tr.row-excluded td.teacher-name-cell {
+      background: #f8fafc;
+      color: #475569;
+    }
+    .cls-badge {
+      display: inline-block;
+      background: var(--primary-light);
+      color: var(--primary);
+      border: 1px solid #b7dfd0;
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 0.78rem;
+    }
+    .free-dash {
+      color: #94a3b8;
+      font-size: 0.78rem;
+    }
+    .wait-badge {
+      display: inline-block;
+      margin-top: 2px;
+      background: var(--success-bg);
+      color: #14532d;
+      border: 1px solid #86efac;
+      padding: 1px 6px;
+      border-radius: 999px;
+      font-size: 0.71rem;
+      font-weight: 700;
+    }
+    .adv-work-badge {
+      display: inline-block;
+      margin-top: 2px;
+      background: var(--adv-bg);
+      color: var(--adv-text);
+      border: 1px solid var(--adv-border);
+      padding: 1px 6px;
+      border-radius: 999px;
+      font-size: 0.71rem;
+      font-weight: 700;
+    }
+    .status-tag {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      margin-right: 4px;
+    }
+    .status-absent { background: var(--danger-bg); color: var(--danger); }
+    .status-excl { background: #e2e8f0; color: #334155; }
+
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <div>
+        <h1> إدارة الانتظار   — ابتدائية محمد بن عبدالوهاب</h1>
+        <p>  </p>
+      </div>
+      <div class="header-mk" aria-label="M.K">M.K</div>
+    </div>
+  </header>
+
+  <div class="container">
+    <div id="runtimeErrorBanner" class="error-banner"></div>
+
+    <div class="top-controls no-print">
+      <div>
+        <label for="daySelect">اختر اليوم</label>
+        <select id="daySelect">
+          <option value="الأحد">الأحد</option>
+          <option value="الإثنين" selected>الإثنين</option>
+          <option value="الثلاثاء">الثلاثاء</option>
+          <option value="الأربعاء">الأربعاء</option>
+          <option value="الخميس">الخميس</option>
+        </select>
+      </div>
+      <div>
+        <label for="modeSelect">نظام الدوام / الحصص</label>
+        <select id="modeSelect">
+          <option value="7">7 حصص في اليوم (الحصص 1 – 7)</option>
+          <option value="6" selected>6 حصص في اليوم (الحصص 1 – 6)</option>
+          <option value="5">5 حصص في اليوم (الخروج بعد الخامسة • 1 – 5)</option>
+          <option value="4">4 حصص في اليوم (الخروج بعد الرابعة • 1 – 4)</option>
+        </select>
+      </div>
+      <div>
+        <label for="earlyExitRule">تقديم الدروس للخروج المبكر عند الغياب</label>
+        <select id="earlyExitRule">
+          <option value="none" selected>معطّل (عدم تقديم حصص الغياب المتأخرة)</option>
+          <option value="after5">تقديم الحصة 6 للخروج بعد الخامسة</option>
+          <option value="after4">تقديم الحصتين 5 و 6 للخروج بعد الرابعة</option>
+        </select>
+      </div>
+      <div>
+        <label for="repeatDayRule">منع تكرار الانتظار في اليوم نفسه</label>
+        <select id="repeatDayRule">
+          <option value="prevent" selected>مفعّل (منع تكرار المعلم أكثر من مرة في اليوم)</option>
+          <option value="allow">مسموح كخيار (السماح بتكراره مع تأخير/تنبيه)</option>
+        </select>
+      </div>
+      <div>
+        <label for="strictConsec">قاعدة الانتظار المتتالي</label>
+        <select id="strictConsec">
+          <option value="warn" selected>إظهار تحذير للمتتالي وتقديم غير المتتالي</option>
+          <option value="block">منع تكليف أي معلم بحصتين متتاليتين تماماً</option>
+        </select>
+      </div>
+      <div>
+        <label>إجراءات سريعة</label>
+        <div class="actions-bar" style="margin-top:0;">
+          <button type="button" class="secondary" onclick="clearAssignments()">مسح التكليفات</button>
+          <button type="button" class="secondary" onclick="resetAllSavedData()">إعادة ضبط الكل</button>
+          <button type="button" class="secondary" onclick="exportSummaryTxt()">تصدير ملخص TXT</button>
+          <button type="button" onclick="window.print()">طباعة / PDF</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div>
+        <div class="card no-print">
+          <h2>
+            <span>المعلمون الغائبون اليوم</span>
+            <span id="absentCountBadge" class="absent-pill">0 غائب</span>
+          </h2>
+          <input type="text" id="absentSearch" placeholder="ابحث عن اسم معلم غائب..." oninput="renderAbsentChecklist()" />
+          <div class="chips" id="absentChips"></div>
+          <div class="absent-list" id="absentChecklist"></div>
+          <div class="actions-bar">
+            <button type="button" class="small secondary" onclick="clearAbsents()">إلغاء تحديد الغائبين</button>
+          </div>
+        </div>
+
+        <div class="card no-print">
+          <h2>
+            <span>معلمون محددون من خارج الجدول</span>
+            <span id="externalCountBadge" class="ext-pill">0 مضاف</span>
+          </h2>
+          <div class="helper-note">
+            اختر من الأسماء المحددة التالية لإضافتهم مباشرة إلى مرشحي الانتظار في جميع الحصص (بأولوية متفرغ ونصاب 0).
+          </div>
+          <div class="absent-list" id="presetExternalChecklist"></div>
+          <div class="chips" id="externalChips"></div>
+          <div class="actions-bar">
+            <button type="button" class="small secondary" onclick="clearExternalTeachers()">إلغاء تحديد الكل</button>
+          </div>
+        </div>
+
+        <div class="card no-print">
+          <h2>
+            <span>المستبعدون من الانتظار</span>
+            <span id="excludedCountBadge" class="absent-pill" style="background:#f1f5f9;color:#334155;">0</span>
+          </h2>
+          <div class="chips" id="excludedChips"></div>
+          <div class="inline-add">
+            <input type="text" id="newExcludedInput" placeholder="أضف اسم مستبعد جديد..." onkeydown="handleExcludedKey(event)" />
+            <button type="button" class="small" onclick="addExcludedTeacher()">إضافة</button>
+          </div>
+          <input type="text" id="excludedSearch" style="margin-top:8px;" placeholder="تصفية قائمة المعلمين لتعديل الاستبعاد..." oninput="renderExcludedManager()" />
+          <div class="excl-manage-list" id="excludedManageList"></div>
+          <div class="actions-bar">
+            <button type="button" class="small secondary" onclick="resetExcludedDefault()">استعادة القائمة الافتراضية (10)</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2><span>ملخص التكليفات والمكلفين اليوم</span></h2>
+          <div id="dailySummary"></div>
+        </div>
+      </div>
+
+      <div>
+        <div id="advancementBannerContainer"></div>
+        <div class="periods-grid" id="periodsContainer"></div>
+
+        <div class="card day-schedule-card" id="dayScheduleCard">
+          <h2>
+            <span id="dayScheduleTitle">جدول الفصول لليوم المحدد</span>
+            <span id="dayScheduleCountBadge" class="badge-info" style="background:var(--primary-light);color:var(--primary);border-color:#b7dfd0;">0 فصل</span>
+          </h2>
+          <div class="day-schedule-toolbar no-print">
+            <input type="text" id="dayScheduleSearch" placeholder="ابحث باسم الفصل أو المعلم..." oninput="renderDaySchedule()" />
+            <select id="dayScheduleFilter" onchange="renderDaySchedule()">
+              <option value="all">جميع الفصول</option>
+              <option value="has_absent">فصول بها غياب اليوم فقط</option>
+              <option value="has_wait">فصول تم تكليف انتظار لها</option>
+              <option value="unassigned_absent">فصول غائبة لم يُحدَّد لها منتظر</option>
+            </select>
+          </div>
+          <div id="dayScheduleBody"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    window.addEventListener("error", function (ev) {
+      const b = document.getElementById("runtimeErrorBanner");
+      if (b) {
+        b.style.display = "block";
+        b.textContent = "خطأ برمجي في الصفحة: " + (ev.message || "غير معروف");
+      }
+    });
+
+    const TEACHERS = [{"id": "أحمد العوفي", "name": "أحمد العوفي", "schedule": {"الأحد": {"1": "5أ", "2": "", "3": "5ب", "4": "5ج", "5": "5ج", "6": "", "7": ""}, "الإثنين": {"1": "5أ", "2": "5أ", "3": "5ب", "4": "5ج", "5": "", "6": "", "7": ""}, "الثلاثاء": {"1": "5ب", "2": "5ج", "3": "5أ", "4": "5ب", "5": "", "6": "", "7": ""}, "الأربعاء": {"1": "", "2": "5ب", "3": "5ج", "4": "5أ", "5": "", "6": "", "7": ""}, "الخميس": {"1": "5أ", "2": "", "3": "5ب", "4": "5ج", "5": "", "6": "", "7": ""}}}, {"id": "خالد الرشيد", "name": "خالد الرشيد", "schedule": {"الأحد": {"1": "3أ", "2": "3ب", "3": "4د", "4": "", "5": "3ب", "6": "", "7": ""}, "الإثنين": {"1": "", "2": "3ب", "3": "3أ", "4": "4د", "5": "", "6": "", "7": ""}, "الثلاثاء": {"1": "3ب", "2": "4د", "3": "3أ", "4": "", "5": "", "6": "", "7": ""}, "الأربعاء": {"1": "", "2": "3ب", "3": "4د", "4": "3أ", "5": "3أ", "6": "", "7": ""}, "الخميس": {"1": "", "2": "4د", "3": "3أ", "4": "3ب", "5": "4د", "6": "", "7": ""}}}, {"id": "عبدالرحمن الزغيبي", "name": "عبدالرحمن الزغيبي", "schedule": {"الأحد": {"1": "4ج", "2": "4أ", "3": "", "4": "", "5": "4ب", "6": "4ج", "7": ""}, "الإثنين": {"1": "", "2": "", "3": "", "4": "4ج", "5": "4أ", "6": "4ب", "7": ""}, "الثلاثاء": {"1": "4ب", "2": "4أ", "3": "", "4": "4ب", "5": "4أ", "6": "", "7": ""}, "الأربعاء": {"1": "4ج", "2": "4أ", "3": "4ب", "4": "", "5": "", "6": "", "7": ""}, "الخميس": {"1": "4أ", "2": "4ب", "3": "4ج", "4": "4ج", "5": "", "6": "", "7": ""}}}, {"id": "فهد الحربي", "name": "فهد الحربي", "schedule": {"الأحد": {"1": "6ب", "2": "6أ", "3": "6ج", "4": "6ب", "5": "", "6": "", "7": ""}, "الإثنين": {"1": "", "2": "6أ", "3": "6ب", "4": "6ج", "5": "", "6": "", "7": ""}, "الثلاثاء": {"1": "6أ", "2": "6ج", "3": "6ب", "4": "6ج", "5": "", "6": "", "7": ""}, "الأربعاء": {"1": "6ب", "2": "6أ", "3": "6ج", "4": "6أ", "5": "", "6": "", "7": ""}, "الخميس": {"1": "", "2": "6ب", "3": "6ج", "4": "6أ", "5": "", "6": "", "7": ""}}}, {"id": "عبدالله المطيري", "name": "عبدالله المطيري", "schedule": {"الأحد": {"1": "2ب", "2": "5د", "3": "5د", "4": "2أ", "5": "", "6": "", "7": ""}, "الإثنين": {"1": "5د", "2": "", "3": "2ب", "4": "2ب", "5": "2أ", "6": "", "7": ""}, "الثلاثاء": {"1": "2ب", "2": "", "3": "5د", "4": "2أ", "5": "", "6": "", "7": ""}, "الأربعاء": {"1": "5د", "2": "2ب", "3": "2أ", "4": "", "5": "", "6": "", "7": ""}, "الخميس": {"1": "", "2": "2أ", "3": "5د", "4": "2ب", "5": "2أ", "6": "", "7": ""}}}, {"id": "فهد سعد", "name": "فهد سعد", "schedule": {"الأحد": {"1": "4أ", "2": "4ج", "3": "4ب", "4": "", "5": "", "6": "", "7": ""}, "الإثنين": {"1": "", "2": "", "3": "", "4": "4ب", "5": "4ج", "6": "4أ", "7": ""}, "الثلاثاء": {"1": "", "2": "", "3": "", "4": "4أ", "5": "4ج", "6": "4ب", "7": ""}, "الأربعاء": {"1": "", "2": "", "3": "", "4": "4ب", "5": "4ج", "6": "4أ", "7": ""}, "الخميس": {"1": "4ج", "2": "4أ", "3": "4ب", "4": "", "5": "", "6": "", "7": ""}}}, {"id": "بدر الحربي", "name": "بدر الحربي", "schedule": {"الأحد": {"1": "5د", "2": "5ج", "3": "", "4": "", "5": "", "6": "", "7": ""}, "الإثنين": {"1": "", "2": "", "3": "", "4": "", "5": "5ج", "6": "5د", "7": "5د"}, "الثلاثاء": {"1": "", "2": "", "3": "5ج", "4": "5د", "5": "", "6": "", "7": "5د"}, "الأربعاء": {"1": "", "2": "5ج", "3": "5د", "4": "", "5": "", "6": "", "7": ""}, "الخميس": {"1": "", "2": "", "3": "", "4": "", "5": "5ج", "6": "5د", "7": ""}}}, {"id": "طارق الباهلي", "name": "طارق الباهلي", "schedule": {"الأحد": {"1": "", "2": "", "3": "3ب", "4": "3أ", "5": "", "6": "", "7": ""}, "الإثنين": {"1": "", "2": "", "3": "", "4": "", "5": "3ب", "6": "3أ", "7": ""}, "الثلاثاء": {"1": "", "2": "", "3": "3ب", "4": "3أ", "5": "", "6": "", "7": ""}, "الأربعاء": {"1": "3ب", "2": "3أ", "3": "", "4": "", "5": "", "6": "", "7": ""}, "الخميس": {"1": "", "2": "", "3": "", "4": "", "5": "3أ", "6": "3ب", "7": ""}}}, {"id": "عبدالله رباح", "name": "عبدالله رباح", "schedule": {"الأحد": {"1": "", "2": "", "3": "", "4": "", "5": "6أ", "6": "", "7": "6ب"}, "الإثنين": {"1": "", "2": "", "3": "6أ", "4": "6ب", "5": "", "6": "", "7": ""}, "الثلاثاء": {"1": "", "2": "", "3": "", "4": "", "5": "6أ", "6": "6ب", "7": ""}, "الأربعاء": {"1": "6أ", "2": "6ب", "3": "", "4": "", "5": "", "6": "", "7": ""}, "الخميس": {"1": "", "2": "", "3": "6أ", "4": "6ب", "5": "", "6": "", "7": ""}}}, {"id": "فهد عايض", "name": "فهد عايض", "schedule": {"الأحد": {"1": "2أ", "2": "2ب", "3": "", "4": "", "5": "", "6": "", "7": ""}, "الإثنين": {"1": "", "2": "", "3": "", "4": "", "5": "2ب", "6": "2أ", "7": "4ب"}, "الثلاثاء": {"1": "", "2": "", "3": "", "4": "", "5": "2ب", "6": "2أ", "7": "4ب"}, "الأربعاء": {"1": "", "2": "2أ", "3": "2ب", "4": "", "5": "", "6": "", "7": ""}, "الخميس": {"1": "", "2": "2ب", "3": "2أ", "4": "", "5": "", "6": "", "7": ""}}}, {"id": "علي السلامة", "name": "علي السلامة", "schedule": {"الأحد": {"1": "5ب", "2": "5أ", "3": "", "4": "", "5": "", "6": "", "7": ""}, "الإثنين": {"1": "", "2": "", "3": "", "4": "", "5": "5ب", "6": "5أ", "7": "5ب"}, "الثلاثاء": {"1": "", "2": "", "3": "", "4": "", "5": "5أ", "6": "5ب", "7": "5ب"}, "الأربعاء": {"1": "", "2": "", "3": "", "4": "", "5": "5أ", "6": "5ب", "7": ""}, "الخميس": {"1": "", "2": "", "3": "", "4": "", "5": "5أ", "6": "5ب", "7": ""}}}, {"id": "محمد العطني", "name": "محمد العطني", "schedule": {"الأحد": {"1": "6ج", "2": "4د", "3": "", "4": "", "5": "", "6": "", "7": ""}, "الإثنين": {"1": "", "2": "6ج", "3": "4د", "4": "", "5": "", "6": "", "7": "4د"}, "الثلاثاء": {"1": "", "2": "", "3": "", "4": "", "5": "6ج", "6": "4د", "7": "4د"}, "الأربعاء": {"1": "4د", "2": "6ج", "3": "", "4": "", "5": "", "6": "", "7": ""}, "الخميس": {"1": "", "2": "", "3": "", "4": "", "5": "6ج", "6": "4د", "7": ""}}}, {"id": "أحمد الدغيم", "name": "أحمد الدغيم", "schedule": {"الأحد": {"1": "4د", "2": "", "3": "", "4": "", "5": "", "6": "", "7": "4ج"}, "الإثنين": {"1": "", "2": "", "3": "", "4": "", "5": "4د", "6": "4ج", "7": "4ج"}, "الثلاثاء": {"1": "4د", "2": "4ج", "3": "", "4": "", "5": "", "6": "", "7": "4ج"}, "الأربعاء": {"1": "", "2": "", "3": "", "4": "", "5": "4د", "6": "4ج", "7": ""}, "الخميس": {"1": "", "2": "4ج", "3": "4د", "4": "", "5": "", "6": "", "7": ""}}}, {"id": "عبد الله العايد", "name": "عبد الله العايد", "schedule": {"الأحد": {"1": "", "2": "2أ", "3": "2أ", "4": "", "5": "", "6": "", "7": ""}, "الإثنين": {"1": "2أ", "2": "2أ", "3": "", "4": "", "5": "", "6": "", "7": ""}, "الثلاثاء": {"1": "2أ", "2": "2أ", "3": "", "4": "", "5": "", "6": "", "7": ""}, "الأربعاء": {"1": "2أ", "2": "", "3": "", "4": "", "5": "", "6": "", "7": ""}, "الخميس": {"1": "", "2": "", "3": "", "4": "", "5": "", "6": "2أ", "7": ""}}}, {"id": "محمد الحميد", "name": "محمد الحميد", "schedule": {"الأحد": {"1": "", "2": "", "3": "", "4": "", "5": "2ب", "6": "2ب", "7": ""}, "الإثنين": {"1": "2ب", "2": "2ب", "3": "", "4": "", "5": "", "6": "", "7": ""}, "الثلاثاء": {"1": "", "2": "2ب", "3": "2ب", "4": "", "5": "", "6": "", "7": ""}, "الأربعاء": {"1": "2ب", "2": "", "3": "", "4": "", "5": "", "6": "", "7": ""}, "الخميس": {"1": "", "2": "", "3": "", "4": "", "5": "", "6": "2ب", "7": ""}}}, {"id": "علي الشبعان", "name": "علي الشبعان", "schedule": {"الأحد": {"1": "6أ", "2": "", "3": "", "4": "", "5": "", "6": "", "7": "2ب"}, "الإثنين": {"1": "", "2": "", "3": "", "4": "", "5": "", "6": "6أ", "7": "2ب"}, "الثلاثاء": {"1": "", "2": "", "3": "6أ", "4": "", "5": "", "6": "", "7": "2ب"}, "الأربعاء": {"1": "", "2": "", "3": "", "4": "", "5": "", "6": "6أ", "7": ""}, "الخميس": {"1": "6أ", "2": "", "3": "", "4": "", "5": "", "6": "", "7": ""}}}, {"id": "خالد الزيدي", "name": "خالد الزيدي", "schedule": {"الأحد": {"1": "", "2": "", "3": "", "4": "", "5": "", "6": "3أ", "7": "3أ"}, "الإثنين": {"1": "3أ", "2": "3أ", "3": "", "4": "", "5": "", "6": "", "7": "3أ"}, "الثلاثاء": {"1": "3أ", "2": "", "3": "", "4": "", "5": "", "6": "", "7": "3أ"}, "الأربعاء": {"1": "3أ", "2": "", "3": "", "4": "", "5": "", "6": "", "7": ""}, "الخميس": {"1": "", "2": "", "3": "", "4": "3أ", "5": "", "6": "3أ", "7": ""}}}, {"id": "محمد الخليفه", "name": "محمد الخليفه", "schedule": {"الأحد": {"1": "", "2": "", "3": "", "4": "", "5": "", "6": "3ب", "7": "3ب"}, "الإثنين": {"1": "3ب", "2": "", "3": "", "4": "", "5": "", "6": "", "7": "3ب"}, "الثلاثاء": {"1": "", "2": "3ب", "3": "", "4": "", "5": "", "6": "", "7": "3ب"}, "الأربعاء": {"1": "", "2": "", "3": "", "4": "", "5": "3ب", "6": "3ب", "7": ""}, "الخميس": {"1": "", "2": "3ب", "3": "3ب", "4": "", "5": "", "6": "", "7": ""}}}, {"id": "عبد الله عليان", "name": "عبد الله عليان", "schedule": {"الأحد": {"1": "", "2": "", "3": "", "4": "", "5": "", "6": "5ج", "7": "5د"}, "الإثنين": {"1": "", "2": "", "3": "", "4": "", "5": "5د", "6": "5ج", "7": "5ج"}, "الثلاثاء": {"1": "", "2": "", "3": "", "4": "", "5": "5د", "6": "5ج", "7": "5ج"}, "الأربعاء": {"1": "5ج", "2": "5د", "3": "", "4": "", "5": "", "6": "", "7": ""}, "الخميس": {"1": "", "2": "", "3": "", "4": "", "5": "5د", "6": "5ج", "7": ""}}}, {"id": "صالح الخزي", "name": "صالح الخزي", "schedule": {"الأحد": {"1": "", "2": "6ب", "3": "4ج", "4": "", "5": "", "6": "", "7": ""}, "الإثنين": {"1": "", "2": "6ب", "3": "", "4": "", "5": "", "6": "", "7": "6ب"}, "الثلاثاء": {"1": "", "2": "6ب", "3": "", "4": "", "5": "", "6": "", "7": "6ب"}, "الأربعاء": {"1": "", "2": "", "3": "", "4": "6ب", "5": "", "6": "", "7": ""}, "الخميس": {"1": "", "2": "", "3": "", "4": "", "5": "6ب", "6": "6ب", "7": ""}}}, {"id": "محمد ساير", "name": "محمد ساير", "schedule": {"الأحد": {"1": "", "2": "", "3": "", "4": "", "5": "", "6": "6ج", "7": "2أ"}, "الإثنين": {"1": "6ج", "2": "", "3": "6ج", "4": "", "5": "", "6": "", "7": "2أ"}, "الثلاثاء": {"1": "", "2": "", "3": "", "4": "", "5": "", "6": "6ج", "7": "2أ"}, "الأربعاء": {"1": "6ج", "2": "", "3": "", "4": "", "5": "", "6": "", "7": ""}, "الخميس": {"1": "", "2": "", "3": "", "4": "", "5": "", "6": "6ج", "7": ""}}}, {"id": "نايف الحمود", "name": "نايف الحمود", "schedule": {"الأحد": {"1": "", "2": "", "3": "", "4": "5ب", "5": "5أ", "6": "", "7": ""}, "الإثنين": {"1": "", "2": "", "3": "", "4": "5ب", "5": "5أ", "6": "", "7": "5أ"}, "الثلاثاء": {"1": "", "2": "", "3": "", "4": "5أ", "5": "5ب", "6": "", "7": "5أ"}, "الأربعاء": {"1": "", "2": "5أ", "3": "5ب", "4": "", "5": "", "6": "", "7": ""}, "الخميس": {"1": "", "2": "", "3": "", "4": "5أ", "5": "5ب", "6": "", "7": ""}}}, {"id": "سليمان الحوشاني", "name": "سليمان الحوشاني", "schedule": {"الأحد": {"1": "4ب", "2": "", "3": "", "4": "4أ", "5": "", "6": "", "7": ""}, "الإثنين": {"1": "", "2": "", "3": "", "4": "4أ", "5": "4ب", "6": "", "7": "4أ"}, "الثلاثاء": {"1": "4أ", "2": "4ب", "3": "", "4": "", "5": "", "6": "", "7": "4أ"}, "الأربعاء": {"1": "", "2": "", "3": "4أ", "4": "", "5": "4ب", "6": "", "7": ""}, "الخميس": {"1": "", "2": "", "3": "", "4": "4ب", "5": "4أ", "6": "", "7": ""}}}, {"id": "أحمد العامر", "name": "أحمد العامر", "schedule": {"الأحد": {"1": "", "2": "", "3": "", "4": "", "5": "", "6": "5د", "7": "4د"}, "الإثنين": {"1": "", "2": "4د", "3": "5د", "4": "2أ", "5": "", "6": "", "7": ""}, "الثلاثاء": {"1": "", "2": "5د", "3": "4د", "4": "", "5": "", "6": "", "7": ""}, "الأربعاء": {"1": "", "2": "", "3": "", "4": "", "5": "2أ", "6": "4د", "7": ""}, "الخميس": {"1": "2أ", "2": "5د", "3": "", "4": "", "5": "", "6": "", "7": ""}}}, {"id": "سفر الصالحي", "name": "سفر الصالحي", "schedule": {"الأحد": {"1": "3ب", "2": "", "3": "3أ", "4": "2ب", "5": "", "6": "", "7": ""}, "الإثنين": {"1": "", "2": "", "3": "", "4": "3ب", "5": "3أ", "6": "2ب", "7": ""}, "الثلاثاء": {"1": "", "2": "", "3": "", "4": "", "5": "3ب", "6": "3أ", "7": ""}, "الأربعاء": {"1": "", "2": "", "3": "", "4": "3ب", "5": "2ب", "6": "", "7": ""}, "الخميس": {"1": "3أ", "2": "", "3": "", "4": "", "5": "", "6": "", "7": ""}}}, {"id": "خالد الحربي", "name": "خالد الحربي", "schedule": {"الأحد": {"1": "", "2": "", "3": "4أ", "4": "4ب", "5": "4ج", "6": "", "7": ""}, "الإثنين": {"1": "4ج", "2": "4أ", "3": "4ب", "4": "", "5": "", "6": "", "7": "6أ"}, "الثلاثاء": {"1": "", "2": "", "3": "4أ", "4": "", "5": "4ب", "6": "4ج", "7": "6أ"}, "الأربعاء": {"1": "4ب", "2": "4ج", "3": "", "4": "", "5": "", "6": "", "7": ""}, "الخميس": {"1": "", "2": "", "3": "4أ", "4": "", "5": "", "6": "", "7": ""}}}, {"id": "خالد القزلان", "name": "خالد القزلان", "schedule": {"الأحد": {"1": "", "2": "5ب", "3": "5ج", "4": "5أ", "5": "", "6": "", "7": ""}, "الإثنين": {"1": "", "2": "5ج", "3": "5أ", "4": "", "5": "", "6": "", "7": ""}, "الثلاثاء": {"1": "5ج", "2": "5أ", "3": "5ب", "4": "", "5": "", "6": "", "7": ""}, "الأربعاء": {"1": "", "2": "", "3": "", "4": "5ب", "5": "5ج", "6": "5أ", "7": ""}, "الخميس": {"1": "5ب", "2": "", "3": "", "4": "", "5": "", "6": "", "7": ""}}}, {"id": "فهد الباهلي", "name": "فهد الباهلي", "schedule": {"الأحد": {"1": "", "2": "", "3": "6أ", "4": "", "5": "6ب", "6": "", "7": ""}, "الإثنين": {"1": "6أ", "2": "", "3": "", "4": "", "5": "6ب", "6": "6ج", "7": ""}, "الثلاثاء": {"1": "6ج", "2": "6أ", "3": "", "4": "", "5": "", "6": "", "7": ""}, "الأربعاء": {"1": "", "2": "", "3": "6ب", "4": "", "5": "", "6": "6ج", "7": ""}, "الخميس": {"1": "", "2": "6ج", "3": "6ب", "4": "", "5": "6أ", "6": "", "7": ""}}}, {"id": "لزام اللزام", "name": "لزام اللزام", "schedule": {"الأحد": {"1": "", "2": "", "3": "5أ", "4": "", "5": "5د", "6": "", "7": "5ب"}, "الإثنين": {"1": "", "2": "", "3": "", "4": "5د", "5": "", "6": "", "7": ""}, "الثلاثاء": {"1": "", "2": "", "3": "", "4": "5ج", "5": "", "6": "5أ", "7": ""}, "الأربعاء": {"1": "", "2": "", "3": "", "4": "", "5": "", "6": "5ج", "7": ""}, "الخميس": {"1": "5ج", "2": "", "3": "5أ", "4": "5ب", "5": "", "6": "", "7": ""}}}, {"id": "محمد العمير", "name": "محمد العمير", "schedule": {"الأحد": {"1": "", "2": "", "3": "", "4": "", "5": "6ج", "6": "6ب", "7": "6أ"}, "الإثنين": {"1": "", "2": "", "3": "", "4": "", "5": "6أ", "6": "5ب", "7": ""}, "الثلاثاء": {"1": "", "2": "", "3": "", "4": "", "5": "6ب", "6": "6أ", "7": ""}, "الأربعاء": {"1": "", "2": "", "3": "", "4": "", "5": "6ج", "6": "5د", "7": ""}, "الخميس": {"1": "4د", "2": "", "3": "", "4": "", "5": "", "6": "", "7": ""}}}, {"id": "عبد الله الجمعة", "name": "عبد الله الجمعة", "schedule": {"الأحد": {"1": "", "2": "4ب", "3": "", "4": "", "5": "", "6": "4د", "7": ""}, "الإثنين": {"1": "4ب", "2": "4ج", "3": "", "4": "", "5": "", "6": "", "7": ""}, "الثلاثاء": {"1": "", "2": "", "3": "", "4": "4ج", "5": "", "6": "4أ", "7": ""}, "الأربعاء": {"1": "", "2": "", "3": "", "4": "4أ", "5": "", "6": "4ب", "7": ""}, "الخميس": {"1": "", "2": "", "3": "", "4": "4د", "5": "", "6": "4أ", "7": ""}}}, {"id": "سليمان الدخيلي", "name": "سليمان الدخيلي", "schedule": {"الأحد": {"1": "", "2": "", "3": "", "4": "6ج", "5": "", "6": "6أ", "7": ""}, "الإثنين": {"1": "5ج", "2": "", "3": "", "4": "", "5": "", "6": "", "7": ""}, "الثلاثاء": {"1": "", "2": "", "3": "", "4": "6ب", "5": "5ج", "6": "5د", "7": ""}, "الأربعاء": {"1": "", "2": "", "3": "", "4": "6ج", "5": "6أ", "6": "6ب", "7": ""}, "الخميس": {"1": "5د", "2": "", "3": "", "4": "", "5": "", "6": "", "7": ""}}}, {"id": "عواض الحربي", "name": "عواض الحربي", "schedule": {"الأحد": {"1": "", "2": "", "3": "", "4": "", "5": "5ب", "6": "4أ", "7": "5أ"}, "الإثنين": {"1": "4د", "2": "5ب", "3": "", "4": "", "5": "", "6": "", "7": ""}, "الثلاثاء": {"1": "", "2": "", "3": "", "4": "4د", "5": "", "6": "", "7": ""}, "الأربعاء": {"1": "5أ", "2": "4ب", "3": "4ج", "4": "", "5": "", "6": "", "7": ""}, "الخميس": {"1": "", "2": "", "3": "", "4": "4أ", "5": "4ج", "6": "4ب", "7": ""}}}, {"id": "محمد العويد", "name": "محمد العويد", "schedule": {"الأحد": {"1": "5ج", "2": "6ج", "3": "6ب", "4": "5د", "5": "", "6": "", "7": ""}, "الإثنين": {"1": "6ب", "2": "5د", "3": "5ج", "4": "6أ", "5": "", "6": "", "7": ""}, "الثلاثاء": {"1": "6ب", "2": "5ب", "3": "6ج", "4": "6أ", "5": "", "6": "", "7": ""}, "الأربعاء": {"1": "5ب", "2": "", "3": "6أ", "4": "5د", "5": "", "6": "", "7": ""}, "الخميس": {"1": "6ج", "2": "5ب", "3": "5ج", "4": "", "5": "", "6": "", "7": ""}}}, {"id": "مناور الحربي", "name": "مناور الحربي", "schedule": {"الأحد": {"1": "", "2": "", "3": "", "4": "3ب", "5": "4د", "6": "4ب", "7": "4أ"}, "الإثنين": {"1": "4أ", "2": "4ب", "3": "4ج", "4": "5أ", "5": "", "6": "", "7": ""}, "الثلاثاء": {"1": "4ج", "2": "", "3": "4ب", "4": "3ب", "5": "4د", "6": "", "7": ""}, "الأربعاء": {"1": "", "2": "4د", "3": "5أ", "4": "4ج", "5": "4أ", "6": "", "7": ""}, "الخميس": {"1": "3ب", "2": "5أ", "3": "", "4": "", "5": "", "6": "", "7": ""}}}, {"id": "سلطان الحربي", "name": "سلطان الحربي", "schedule": {"الأحد": {"1": "", "2": "3أ", "3": "2ب", "4": "", "5": "", "6": "", "7": ""}, "الإثنين": {"1": "", "2": "", "3": "2أ", "4": "", "5": "", "6": "", "7": ""}, "الثلاثاء": {"1": "", "2": "", "3": "2أ", "4": "2ب", "5": "", "6": "", "7": ""}, "الأربعاء": {"1": "", "2": "", "3": "3أ", "4": "2أ", "5": "", "6": "", "7": ""}, "الخميس": {"1": "2ب", "2": "3أ", "3": "", "4": "", "5": "", "6": "", "7": ""}}}, {"id": "منصور العساف", "name": "منصور العساف", "schedule": {"الأحد": {"1": "", "2": "", "3": "", "4": "", "5": "3أ", "6": "5ب", "7": ""}, "الإثنين": {"1": "5ب", "2": "", "3": "", "4": "", "5": "", "6": "3ب", "7": ""}, "الثلاثاء": {"1": "", "2": "", "3": "", "4": "", "5": "3أ", "6": "3ب", "7": ""}, "الأربعاء": {"1": "", "2": "", "3": "3ب", "4": "", "5": "6ب", "6": "3أ", "7": ""}, "الخميس": {"1": "6ب", "2": "", "3": "", "4": "", "5": "", "6": "", "7": ""}}}, {"id": "خالد الغفيلي", "name": "خالد الغفيلي", "schedule": {"الأحد": {"1": "", "2": "", "3": "", "4": "6أ", "5": "", "6": "5أ", "7": "4ب"}, "الإثنين": {"1": "", "2": "", "3": "4أ", "4": "", "5": "", "6": "", "7": ""}, "الثلاثاء": {"1": "5أ", "2": "", "3": "", "4": "", "5": "", "6": "", "7": ""}, "الأربعاء": {"1": "4أ", "2": "", "3": "", "4": "", "5": "", "6": "", "7": ""}, "الخميس": {"1": "", "2": "", "3": "", "4": "", "5": "4ب", "6": "6أ", "7": ""}}}, {"id": "تركي الدخيل", "name": "تركي الدخيل", "schedule": {"الأحد": {"1": "", "2": "", "3": "", "4": "4د", "5": "2أ", "6": "", "7": "6ج"}, "الإثنين": {"1": "", "2": "", "3": "", "4": "", "5": "", "6": "4د", "7": ""}, "الثلاثاء": {"1": "", "2": "", "3": "4ج", "4": "", "5": "2أ", "6": "2ب", "7": ""}, "الأربعاء": {"1": "", "2": "", "3": "", "4": "2ب", "5": "", "6": "2أ", "7": ""}, "الخميس": {"1": "", "2": "", "3": "", "4": "6ج", "5": "2ب", "6": "4ج", "7": ""}}}, {"id": "ممدوح الروضان", "name": "ممدوح الروضان", "schedule": {"الأحد": {"1": "", "2": "", "3": "", "4": "", "5": "", "6": "", "7": ""}, "الإثنين": {"1": "", "2": "", "3": "", "4": "", "5": "", "6": "", "7": ""}, "الثلاثاء": {"1": "", "2": "", "3": "", "4": "", "5": "", "6": "", "7": ""}, "الأربعاء": {"1": "", "2": "", "3": "", "4": "5ج", "5": "5د", "6": "", "7": ""}, "الخميس": {"1": "", "2": "5ج", "3": "", "4": "5د", "5": "", "6": "", "7": ""}}}, {"id": "علي البدراني", "name": "علي البدراني", "schedule": {"الأحد": {"1": "", "2": "", "3": "", "4": "4ج", "5": "4أ", "6": "2أ", "7": "5ج"}, "الإثنين": {"1": "", "2": "", "3": "3ب", "4": "3أ", "5": "6ج", "6": "6ب", "7": ""}, "الثلاثاء": {"1": "5د", "2": "3أ", "3": "", "4": "", "5": "", "6": "", "7": ""}, "الأربعاء": {"1": "", "2": "", "3": "", "4": "4د", "5": "5ب", "6": "2ب", "7": ""}, "الخميس": {"1": "4ب", "2": "6أ", "3": "2ب", "4": "2أ", "5": "3ب", "6": "5أ", "7": ""}}}, {"id": "الحناكي", "name": "الحناكي", "schedule": {"الأحد": {"1": "", "2": "", "3": "", "4": "", "5": "", "6": "", "7": ""}, "الإثنين": {"1": "", "2": "", "3": "", "4": "", "5": "", "6": "", "7": "6ج"}, "الثلاثاء": {"1": "", "2": "", "3": "", "4": "", "5": "", "6": "", "7": "6ج"}, "الأربعاء": {"1": "", "2": "", "3": "", "4": "", "5": "", "6": "", "7": ""}, "الخميس": {"1": "", "2": "", "3": "", "4": "", "5": "", "6": "", "7": ""}}}];
+    const DEFAULT_EXCLUDED = ["أحمد العوفي", "خالد الرشيد", "عبدالرحمن الزغيبي", "فهد الحربي", "عبدالله المطيري", "سلطان الحربي", "ممدوح الروضان", "الحناكي", "محمد العويد", "مناور الحربي"];
+
+    let state = {
+      day: "الإثنين",
+      mode: 6,
+      earlyExitRule: "none",
+      repeatDayMode: "prevent",
+      consecMode: "warn",
+      excludedSet: new Set(DEFAULT_EXCLUDED),
+      externalTeachers: [],
+      absentsByDay: {
+        "الأحد": [],
+        "الإثنين": [],
+        "الثلاثاء": [],
+        "الأربعاء": [],
+        "الخميس": []
+      },
+      assignments: {
+        "الأحد": {},
+        "الإثنين": {},
+        "الثلاثاء": {},
+        "الأربعاء": {},
+        "الخميس": {}
+      }
+    };
+
+    function handleExcludedKey(e) {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        addExcludedTeacher();
+      }
+    }
+
+    const PRESET_EXTERNAL_TEACHERS = ["أسامة الغفيلي", "طارق الحناكي", "محمد الهدياني"];
+
+    function togglePresetExternalTeacher(name) {
+      const idx = state.externalTeachers.indexOf(name);
+      if (idx >= 0) {
+        state.externalTeachers.splice(idx, 1);
+      } else {
+        state.externalTeachers.push(name);
+        state.excludedSet.delete(name);
+      }
+      pruneInvalidAssignmentsForDay(state.day);
+      renderAll();
+    }
+
+    function renderPresetExternalChecklist() {
+      const listEl = document.getElementById("presetExternalChecklist");
+      if (!listEl) return;
+      const activeSet = new Set(state.externalTeachers);
+      listEl.innerHTML = PRESET_EXTERNAL_TEACHERS.map(name => {
+        const checked = activeSet.has(name) ? "checked" : "";
+        return `
+          <label class="chk-item">
+            <input type="checkbox" ${checked} data-name="${escapeAttr(name)}" onchange="togglePresetExternalTeacher(this.dataset.name)" />
+            <span>${name}</span>
+          </label>
+        `;
+      }).join("");
+    }
+
+    function escapeAttr(str) {
+      return String(str).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/'/g, "&#39;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    }
+
+    function makeSlotKey(cls, absentTeacher) {
+      return `${cls}__${absentTeacher}`;
+    }
+
+    function getWeeklyLoad1to6(teacher) {
+      let total = 0;
+      for (const d of Object.keys(teacher.schedule)) {
+        const maxDayP = (d === "الأحد") ? 7 : 6;
+        for (let p = 1; p <= maxDayP; p++) {
+          if (teacher.schedule[d][p] && teacher.schedule[d][p].trim() !== "") total++;
+        }
+      }
+      return total;
+    }
+
+    function getDailyLoad1to6(teacher, day) {
+      let total = 0;
+      const dMap = teacher.schedule[day] || {};
+      const maxDayP = (day === "الأحد") ? 7 : 6;
+      for (let p = 1; p <= maxDayP; p++) {
+        if (dMap[p] && dMap[p].trim() !== "") total++;
+      }
+      return total;
+    }
+
+    function isAdvancementActive() {
+      return state.earlyExitRule !== "none" || state.mode === 4 || state.mode === 5 || (state.day === "الأحد" && state.mode === 6);
+    }
+
+    function getDayMaxAvailablePeriod(day) {
+      let maxP = (day === "الأحد") ? 7 : 6;
+      for (const t of TEACHERS) {
+        const dMap = t.schedule[day] || {};
+        for (let p = 1; p <= 7; p++) {
+          if (dMap[p] && dMap[p].trim() !== "" && p > maxP) {
+            maxP = p;
+          }
+        }
+      }
+      return maxP;
+    }
+
+    function getLatePriorityPeriodsForDay(day, targetPeriod) {
+      const dayMax = getDayMaxAvailablePeriod(day);
+      let candidates = [7, 6, 5];
+      if (day === "الأحد" && state.mode === 6) {
+        candidates = [7];
+      } else if (state.mode === 5 || state.earlyExitRule === "after5") {
+        candidates = [7, 6];
+      }
+      return candidates.filter(lp => lp <= dayMax && lp > targetPeriod);
+    }
+
+    function getEarlyTargetAbsentItems(day) {
+      if (!isAdvancementActive()) return [];
+      const absents = new Set(state.absentsByDay[day] || []);
+      const items = [];
+      for (let p = 1; p <= 4; p++) {
+        for (const t of TEACHERS) {
+          if (absents.has(t.name)) {
+            const cls = (t.schedule[day] && t.schedule[day][p]) ? t.schedule[day][p].trim() : "";
+            if (cls) {
+              items.push({
+                toPeriod: p,
+                absentTeacher: t.name,
+                cls
+              });
+            }
+          }
+        }
+      }
+      return items;
+    }
+
+    function getAutoAdvancements(day) {
+      const earlyItems = getEarlyTargetAbsentItems(day);
+      if (earlyItems.length === 0) return [];
+      const absents = new Set(state.absentsByDay[day] || []);
+      const usedTeacherSlots = new Set();
+      const results = [];
+
+      for (const item of earlyItems) {
+        const latePeriods = getLatePriorityPeriodsForDay(day, item.toPeriod);
+        const cands = [];
+
+        for (const t of TEACHERS) {
+          if (absents.has(t.name)) continue;
+          // يجب أن يكون المعلم متفرغاً في الحصة المستهدفة (1 إلى 4)
+          const clsAtTarget = (t.schedule[day] && t.schedule[day][item.toPeriod]) ? t.schedule[day][item.toPeriod].trim() : "";
+          if (clsAtTarget !== "") continue;
+
+          // البحث عن حصة لنفس الفصل لدى هذا المعلم في الحصص المتأخرة بأولوية 7 ثم 6 ثم 5
+          for (const lp of latePeriods) {
+            const clsAtLate = (t.schedule[day] && t.schedule[day][lp]) ? t.schedule[day][lp].trim() : "";
+            if (clsAtLate === item.cls) {
+              const slotKey = `${t.name}__${lp}`;
+              const targetKey = `${t.name}__to${item.toPeriod}`;
+              if (usedTeacherSlots.has(slotKey) || usedTeacherSlots.has(targetKey)) continue;
+
+              const dLoad = getDailyLoad1to6(t, day);
+              const wLoad = getWeeklyLoad1to6(t);
+              cands.push({
+                name: t.name,
+                fromPeriod: lp,
+                dLoad,
+                wLoad
+              });
+              break; // نأخذ أحدث حصة متأخرة يدرّس فيها هذا المعلم نفس الفصل
+            }
+          }
+        }
+
+        cands.sort((a, b) => {
+          if (a.fromPeriod !== b.fromPeriod) return b.fromPeriod - a.fromPeriod;
+          if (a.dLoad !== b.dLoad) return a.dLoad - b.dLoad;
+          if (a.wLoad !== b.wLoad) return a.wLoad - b.wLoad;
+          return a.name.localeCompare(b.name, "ar");
+        });
+
+        const chosen = cands[0] || null;
+        if (chosen) {
+          usedTeacherSlots.add(`${chosen.name}__${chosen.fromPeriod}`);
+          usedTeacherSlots.add(`${chosen.name}__to${item.toPeriod}`);
+        }
+
+        results.push({
+          fromPeriod: chosen ? chosen.fromPeriod : null,
+          toPeriod: item.toPeriod,
+          cls: item.cls,
+          absentTeacher: item.absentTeacher,
+          advTeacher: chosen ? chosen.name : null,
+          advMeta: chosen ? `(حصة ${chosen.fromPeriod} • ي:${chosen.dLoad}/أ:${chosen.wLoad})` : ""
+        });
+      }
+
+      return results;
+    }
+
+    function getAssignedPeriodsToday(teacherName, day) {
+      const dayAssign = state.assignments[day] || {};
+      const periods = [];
+      for (const [pStr, pSlots] of Object.entries(dayAssign)) {
+        if (!pSlots) continue;
+        const hasTeacher = Object.values(pSlots).some(tName => tName === teacherName);
+        if (hasTeacher) periods.push(Number(pStr));
+      }
+      return periods.sort((a, b) => a - b);
+    }
+
+    function getAssignedCountToday(teacherName, day) {
+      const dayAssign = state.assignments[day] || {};
+      let count = 0;
+      for (const pSlots of Object.values(dayAssign)) {
+        if (!pSlots) continue;
+        for (const tName of Object.values(pSlots)) {
+          if (tName === teacherName) count++;
+        }
+      }
+      return count;
+    }
+
+    function isConsecutiveWithAssigned(teacherName, period, day) {
+      const assigned = getAssignedPeriodsToday(teacherName, day);
+      return assigned.includes(period - 1) || assigned.includes(period + 1);
+    }
+
+    function getAbsentSlotsInPeriod(day, period) {
+      const absents = new Set(state.absentsByDay[day] || []);
+      const advList = getAutoAdvancements(day);
+      const coveredEarlyKeys = new Set(
+        advList.filter(x => x.advTeacher && x.toPeriod === period).map(x => `${x.cls}__${x.absentTeacher}`)
+      );
+
+      const slots = [];
+      for (const t of TEACHERS) {
+        if (absents.has(t.name)) {
+          const cls = (t.schedule[day] && t.schedule[day][period]) ? t.schedule[day][period].trim() : "";
+          if (cls) {
+            if (coveredEarlyKeys.has(`${cls}__${t.name}`)) continue;
+            slots.push({
+              slotKey: makeSlotKey(cls, t.name),
+              teacher: t.name,
+              cls,
+              isAdvanced: false
+            });
+          }
+        }
+      }
+
+      return slots;
+    }
+
+    function getCandidatesForSlot(day, period, slotKey) {
+      const absents = new Set(state.absentsByDay[day] || []);
+      const dayAssign = state.assignments[day] || {};
+      const periodAssign = dayAssign[period] || {};
+      const currentAssignedHere = periodAssign[slotKey] || null;
+      const advList = getAutoAdvancements(day);
+      const advTeachersInThisPeriod = new Set(
+        advList.filter(x => x.advTeacher && x.toPeriod === period).map(x => x.advTeacher)
+      );
+
+      const list = [];
+
+      for (const extName of state.externalTeachers) {
+        if (state.excludedSet.has(extName)) continue;
+        if (advTeachersInThisPeriod.has(extName)) continue;
+
+        const alreadyAssignedInThisPeriod = Object.entries(periodAssign).some(
+          ([k, v]) => v === extName && k !== slotKey
+        );
+        const dayCount = getAssignedCountToday(extName, day);
+        const isRepeatedToday = (extName !== currentAssignedHere && (dayCount > 0 || alreadyAssignedInThisPeriod));
+
+        if (state.repeatDayMode === "prevent" && isRepeatedToday) {
+          continue;
+        }
+
+        const isConsec = isConsecutiveWithAssigned(extName, period, day);
+        if (state.consecMode === "block" && isConsec) {
+          continue;
+        }
+
+        list.push({
+          name: extName,
+          dLoad: 0,
+          wLoad: 0,
+          isExternal: true,
+          isConsec,
+          isRepeatedToday,
+          dayCount,
+          isCurrent: extName === currentAssignedHere
+        });
+      }
+
+      for (const t of TEACHERS) {
+        if (state.excludedSet.has(t.name)) continue;
+        if (absents.has(t.name)) continue;
+        const clsHere = (t.schedule[day] && t.schedule[day][period]) ? t.schedule[day][period].trim() : "";
+        if (clsHere !== "") continue;
+
+        if (advTeachersInThisPeriod.has(t.name)) continue;
+        const movedFromHere = advList.some(x => x.advTeacher === t.name && x.fromPeriod === period);
+        if (movedFromHere) continue;
+
+        const alreadyAssignedInThisPeriod = Object.entries(periodAssign).some(
+          ([k, v]) => v === t.name && k !== slotKey
+        );
+        const dayCount = getAssignedCountToday(t.name, day);
+        const isRepeatedToday = (t.name !== currentAssignedHere && (dayCount > 0 || alreadyAssignedInThisPeriod));
+
+        if (state.repeatDayMode === "prevent" && isRepeatedToday) {
+          continue;
+        }
+
+        const isConsec = isConsecutiveWithAssigned(t.name, period, day);
+        if (state.consecMode === "block" && isConsec) {
+          continue;
+        }
+
+        const dLoad = getDailyLoad1to6(t, day);
+        const wLoad = getWeeklyLoad1to6(t);
+
+        list.push({
+          name: t.name,
+          dLoad,
+          wLoad,
+          isExternal: false,
+          isConsec,
+          isRepeatedToday,
+          dayCount,
+          isCurrent: t.name === currentAssignedHere
+        });
+      }
+
+      list.sort((a, b) => {
+        if (a.isRepeatedToday !== b.isRepeatedToday) return a.isRepeatedToday ? 1 : -1;
+        if (a.isConsec !== b.isConsec) return a.isConsec ? 1 : -1;
+        if (a.dLoad !== b.dLoad) return a.dLoad - b.dLoad;
+        if (a.wLoad !== b.wLoad) return a.wLoad - b.wLoad;
+        return a.name.localeCompare(b.name, "ar");
+      });
+
+      return list;
+    }
+
+    function pruneInvalidAssignmentsForDay(day) {
+      const absSet = new Set(state.absentsByDay[day] || []);
+      const dayAssign = state.assignments[day] || {};
+      for (const [pStr, pSlots] of Object.entries(dayAssign)) {
+        const p = Number(pStr);
+        const validKeys = new Set(getAbsentSlotsInPeriod(day, p).map(s => s.slotKey));
+        for (const [sKey, tName] of Object.entries(pSlots || {})) {
+          if (!validKeys.has(sKey) || absSet.has(tName) || state.excludedSet.has(tName)) {
+            delete pSlots[sKey];
+          }
+        }
+      }
+    }
+
+    function addExternalTeacher() {
+      const inp = document.getElementById("newExternalInput");
+      const val = (inp.value || "").trim();
+      if (!val) return;
+      if (!state.externalTeachers.includes(val)) {
+        state.externalTeachers.push(val);
+      }
+      state.excludedSet.delete(val);
+      inp.value = "";
+      renderAll();
+    }
+
+    function removeExternalTeacher(name) {
+      state.externalTeachers = state.externalTeachers.filter(x => x !== name);
+      renderAll();
+    }
+
+    function clearExternalTeachers() {
+      state.externalTeachers = [];
+      renderAll();
+    }
+
+    function renderExternalChips() {
+      const el = document.getElementById("externalChips");
+      document.getElementById("externalCountBadge").textContent = `${state.externalTeachers.length} مضاف`;
+      el.innerHTML = state.externalTeachers.length === 0
+        ? '<span style="color:var(--muted);font-size:0.82rem;">لم تتم إضافة معلمين من خارج الجدول بعد</span>'
+        : state.externalTeachers.map(n => `<span class="chip ext">${n} <span class="remove-x" title="إزالة من خارج الجدول" data-name="${escapeAttr(n)}" onclick="removeExternalTeacher(this.dataset.name)">×</span></span>`).join("");
+    }
+
+    function toggleAbsent(name) {
+      const day = state.day;
+      const arr = state.absentsByDay[day] || [];
+      const idx = arr.indexOf(name);
+      if (idx >= 0) {
+        arr.splice(idx, 1);
+      } else {
+        arr.push(name);
+      }
+      state.absentsByDay[day] = arr;
+      pruneInvalidAssignmentsForDay(day);
+      renderAll();
+    }
+
+    function clearAbsents() {
+      state.absentsByDay[state.day] = [];
+      state.assignments[state.day] = {};
+      renderAll();
+    }
+
+    function toggleExcludedTeacher(name) {
+      if (state.excludedSet.has(name)) {
+        state.excludedSet.delete(name);
+      } else {
+        state.excludedSet.add(name);
+      }
+      pruneInvalidAssignmentsForDay(state.day);
+      renderAll();
+    }
+
+    function addExcludedTeacher() {
+      const inp = document.getElementById("newExcludedInput");
+      const val = (inp.value || "").trim();
+      if (!val) return;
+      state.excludedSet.add(val);
+      pruneInvalidAssignmentsForDay(state.day);
+      inp.value = "";
+      renderAll();
+    }
+
+    function resetExcludedDefault() {
+      state.excludedSet = new Set(DEFAULT_EXCLUDED);
+      pruneInvalidAssignmentsForDay(state.day);
+      renderAll();
+    }
+
+    function assignTeacherToSlot(period, slotKey, teacherName) {
+      const day = state.day;
+      if (!state.assignments[day]) state.assignments[day] = {};
+      if (!state.assignments[day][period]) state.assignments[day][period] = {};
+      state.assignments[day][period][slotKey] = teacherName;
+      renderAll();
+    }
+
+    function unassignSlot(period, slotKey) {
+      const day = state.day;
+      if (state.assignments[day] && state.assignments[day][period]) {
+        delete state.assignments[day][period][slotKey];
+      }
+      renderAll();
+    }
+
+    function clearAssignments() {
+      state.assignments[state.day] = {};
+      renderAll();
+    }
+
+    function getExitLabel() {
+      if (state.day === "الأحد" && state.mode === 6) return "الخروج بعد الحصة السادسة (تقديم الحصة 7)";
+      if (state.mode === 4 || state.earlyExitRule === "after4") return "الخروج بعد الحصة الرابعة";
+      if (state.mode === 5 || state.earlyExitRule === "after5") return "الخروج بعد الحصة الخامسة";
+      return "تقديم الدروس للخروج المبكر";
+    }
+
+    function renderAdvancementBanner() {
+      const day = state.day;
+      const el = document.getElementById("advancementBannerContainer");
+      const advList = getAutoAdvancements(day);
+      if (advList.length === 0) {
+        el.innerHTML = "";
+        return;
+      }
+
+      const itemsHtml = advList.map(item => {
+        const assignText = item.advTeacher
+          ? `تُقدَّم حصة فصل <strong>${item.cls}</strong> من <strong>الحصة ${item.fromPeriod}</strong> إلى <strong>الحصة ${item.toPeriod}</strong> مع معلم نفس الفصل: <strong>${item.advTeacher}</strong> ${item.advMeta} (بدلاً من غياب <strong>${item.absentTeacher}</strong>)`
+          : `<span style="color:var(--danger);font-weight:700;">لا يوجد معلم لنفس الفصل متفرغ في الحصة ${item.toPeriod} ولديه حصة متأخرة متاحة</span>`;
+        return `
+          <div class="adv-item">
+            <div>
+              فصل <strong>${item.cls}</strong> (غياب الحصة ${item.toPeriod}: <strong>${item.absentTeacher}</strong>) ← ${assignText}
+            </div>
+            <span class="adv-pill">${item.advTeacher ? `تقديم من ${item.fromPeriod} ← ${item.toPeriod}` : `الحصة ${item.toPeriod}`}</span>
+          </div>
+        `;
+      }).join("");
+
+      el.innerHTML = `
+        <div class="adv-banner">
+          <div style="font-weight:800;margin-bottom:4px;">
+            ${getExitLabel()} — تقديم حصص الغياب للحصص (1 – 4) (${advList.length} فصل)
+          </div>
+          <div style="font-size:0.82rem;opacity:0.92;">
+            ترشيح معلم نفس الفصل المتفرغ في الحصة المستهدفة بأولوية الحصة المتأخرة الأحدث (7 ثم 6 ثم 5) ثم أقل نصاب يومي ثم أسبوعي:
+          </div>
+          ${itemsHtml}
+        </div>
+      `;
+    }
+
+    function renderAbsentChecklist() {
+      const day = state.day;
+      const absArr = state.absentsByDay[day] || [];
+      const absSet = new Set(absArr);
+      const searchVal = (document.getElementById("absentSearch").value || "").trim();
+
+      document.getElementById("absentCountBadge").textContent = `${absArr.length} غائب`;
+
+      const chipsEl = document.getElementById("absentChips");
+      chipsEl.innerHTML = absArr.length === 0
+        ? '<span style="color:var(--muted);font-size:0.82rem;">لم يتم تحديد غائبين ليوم ' + day + '</span>'
+        : absArr.map(n => `<span class="chip">${n} <span class="remove-x" data-name="${escapeAttr(n)}" onclick="toggleAbsent(this.dataset.name)">×</span></span>`).join("");
+
+      const listEl = document.getElementById("absentChecklist");
+      const filtered = TEACHERS.filter(t => !searchVal || t.name.includes(searchVal));
+      listEl.innerHTML = filtered.map(t => {
+        const checked = absSet.has(t.name) ? "checked" : "";
+        return `
+          <label class="chk-item">
+            <input type="checkbox" ${checked} data-name="${escapeAttr(t.name)}" onchange="toggleAbsent(this.dataset.name)" />
+            <span>${t.name}</span>
+          </label>
+        `;
+      }).join("");
+    }
+
+    function renderExcludedChips() {
+      const el = document.getElementById("excludedChips");
+      const arr = Array.from(state.excludedSet);
+      document.getElementById("excludedCountBadge").textContent = `${arr.length}`;
+      el.innerHTML = arr.length === 0
+        ? '<span style="color:var(--muted);font-size:0.82rem;">لا يوجد مستبعدون حالياً</span>'
+        : arr.map(n => `<span class="chip excl">${n} <span class="remove-x" title="إزالة من المستبعدين" data-name="${escapeAttr(n)}" onclick="toggleExcludedTeacher(this.dataset.name)">×</span></span>`).join("");
+    }
+
+    function renderExcludedManager() {
+      const listEl = document.getElementById("excludedManageList");
+      const searchVal = (document.getElementById("excludedSearch").value || "").trim();
+      const filtered = TEACHERS.filter(t => !searchVal || t.name.includes(searchVal));
+      listEl.innerHTML = filtered.map(t => {
+        const checked = state.excludedSet.has(t.name) ? "checked" : "";
+        return `
+          <label class="chk-item">
+            <input type="checkbox" ${checked} data-name="${escapeAttr(t.name)}" onchange="toggleExcludedTeacher(this.dataset.name)" />
+            <span>${t.name}</span>
+          </label>
+        `;
+      }).join("");
+    }
+
+    function renderPeriods() {
+      const day = state.day;
+      const maxP = state.mode;
+      const container = document.getElementById("periodsContainer");
+      const dayAssign = state.assignments[day] || {};
+      const advancedFromPeriods = new Set(getAutoAdvancements(day).filter(x => x.advTeacher).map(x => x.fromPeriod));
+      const externalSet = new Set(state.externalTeachers);
+
+      let html = "";
+      for (let p = 1; p <= maxP; p++) {
+        const slots = getAbsentSlotsInPeriod(day, p);
+        const periodAssign = dayAssign[p] || {};
+
+        const coveredHereCount = getAutoAdvancements(day).filter(x => x.advTeacher && x.toPeriod === p).length;
+        const badgeRight = (slots.length === 0 && coveredHereCount > 0)
+          ? `<span class="adv-pill">تمت تغطيته بتقديم حصة (${coveredHereCount})</span>`
+          : `<span class="absent-pill">${slots.length} فصل غائب</span>`;
+
+        let bodyHtml = "";
+        if (slots.length === 0) {
+          bodyHtml = `<div class="empty-slot">لا توجد حصص غياب مسجلة في هذه الحصة</div>`;
+        } else {
+          bodyHtml = slots.map((slot, sIdx) => {
+            const assignedName = periodAssign[slot.slotKey] || null;
+            const isAssignedExt = assignedName && externalSet.has(assignedName);
+            const candidates = getCandidatesForSlot(day, p, slot.slotKey);
+
+            const slotTitle = slot.isAdvanced
+              ? `فصل <strong>${slot.cls}</strong> <span class="adv-pill">مقدّم من ${slot.fromPeriod} ← ${slot.advTeacher}</span>`
+              : `فصل <strong>${slot.cls}</strong> <span style="color:var(--muted);font-size:0.78rem;">(غياب: ${slot.teacher})</span>`;
+
+            const assignedHtml = assignedName
+              ? `<div class="assigned-box">
+                   <div><strong>المكلف بالانتظار:</strong> ${assignedName} ${isAssignedExt ? '<span class="ext-pill">خارج الجدول</span>' : ''}</div>
+                   <button type="button" class="small danger no-print" data-p="${p}" data-slot="${escapeAttr(slot.slotKey)}" onclick="unassignSlot(Number(this.dataset.p), this.dataset.slot)">إلغاء</button>
+                 </div>`
+              : `<div class="empty-slot">اختر معلماً مستقلاً لهذا الفصل (${slot.cls})</div>`;
+
+            const candHtml = candidates.length === 0
+              ? `<div class="empty-slot">لا يوجد معلمون متاحون لهذا الفصل وفق الشروط الحالية</div>`
+              : candidates.map((c, idx) => {
+                  const isSelected = c.name === assignedName;
+                  const tags = [];
+                  if (c.isExternal) tags.push(`<span class="ext-pill">خارج الجدول</span>`);
+                  if (c.isRepeatedToday) tags.push(`<span class="warn-tag"> (مكرر اليوم: ${c.dayCount})</span>`);
+                  if (c.isConsec) tags.push(`<span class="warn-tag"> (متتالٍ)</span>`);
+                  const btnHtml = isSelected
+                    ? `<span style="color:var(--success);font-weight:800;font-size:0.78rem;">✓ مختار</span>`
+                    : `<button type="button" class="small no-print" data-p="${p}" data-slot="${escapeAttr(slot.slotKey)}" data-teacher="${escapeAttr(c.name)}" onclick="assignTeacherToSlot(Number(this.dataset.p), this.dataset.slot, this.dataset.teacher)">اختيار</button>`;
+                  const metaText = c.isExternal
+                    ? "معلم من خارج الجدول (متفرغ • نصاب 0)"
+                    : `نصاب اليوم : ${c.dLoad} | نصاب الأسبوع : ${c.wLoad}`;
+                  return `
+                    <div class="cand-row ${c.isExternal ? 'external-cand' : ''} ${(c.isConsec || c.isRepeatedToday) ? 'warn' : ''}">
+                      <div>
+                        <strong>${idx + 1}- ${c.name}</strong> ${tags.join(" ")}
+                        <div class="cand-meta">${metaText}</div>
+                      </div>
+                      ${btnHtml}
+                    </div>
+                  `;
+                }).join("");
+
+            return `
+              <div class="slot-card ${assignedName ? 'active-slot' : ''}">
+                <div class="slot-header">
+                  <div>#${sIdx + 1} • ${slotTitle}</div>
+                  <span style="font-size:0.75rem;color:var(--muted);">${candidates.length} متاح</span>
+                </div>
+                ${assignedHtml}
+                <div style="max-height:175px;overflow-y:auto;display:flex;flex-direction:column;gap:5px;">
+                  ${candHtml}
+                </div>
+              </div>
+            `;
+          }).join("");
+        }
+
+        html += `
+          <div class="period-box">
+            <div class="period-head">
+              <span class="period-title">الحصة ${p}</span>
+              ${badgeRight}
+            </div>
+            <div style="display:flex;flex-direction:column;gap:10px;">
+              ${bodyHtml}
+            </div>
+          </div>
+        `;
+      }
+
+      container.innerHTML = html;
+    }
+
+    function renderSummary() {
+      const day = state.day;
+      const maxP = state.mode;
+      const dayAssign = state.assignments[day] || {};
+      const advList = getAutoAdvancements(day);
+      const externalSet = new Set(state.externalTeachers);
+      const el = document.getElementById("dailySummary");
+
+      let rows = "";
+      let totalSlots = 0;
+      let totalAssigned = 0;
+
+      for (let p = 1; p <= maxP; p++) {
+        const slots = getAbsentSlotsInPeriod(day, p);
+        const periodAssign = dayAssign[p] || {};
+        totalSlots += slots.length;
+
+        if (slots.length === 0) {
+          rows += `
+            <tr>
+              <td><strong>الحصة ${p}</strong></td>
+              <td>—</td>
+              <td>غير محدد</td>
+            </tr>
+          `;
+        } else {
+          const absentCol = slots.map((s, idx) => {
+            const label = s.isAdvanced
+              ? `${s.cls} [مقدّم من ${s.fromPeriod} ← ${s.advTeacher}]`
+              : `${s.cls} (${s.teacher})`;
+            return `<div>${idx + 1}) ${label}</div>`;
+          }).join("");
+
+          const assignedCol = slots.map((s, idx) => {
+            const tName = periodAssign[s.slotKey];
+            if (tName) totalAssigned++;
+            const extBadge = (tName && externalSet.has(tName)) ? ` <span class="ext-pill">خارج الجدول</span>` : "";
+            return `<div>${idx + 1}) ${tName ? `<strong>${tName}</strong>${extBadge}` : `<span style="color:var(--muted);">غير محدد</span>`}</div>`;
+          }).join("");
+
+          rows += `
+            <tr>
+              <td><strong>الحصة ${p}</strong></td>
+              <td>${absentCol}</td>
+              <td>${assignedCol}</td>
+            </tr>
+          `;
+        }
+      }
+
+      const advSummary = (advList.length > 0)
+        ? `<div style="margin-top:8px;padding:8px;background:var(--adv-bg);border:1px solid var(--adv-border);border-radius:8px;font-size:0.8rem;color:var(--adv-text);">
+             <strong>${getExitLabel()}:</strong> ${advList.map(a => `${a.cls} (من ${a.fromPeriod} ← الحصة ${a.toPeriod} مع ${a.advTeacher || "غير متاح"})`).join(" • ")}
+           </div>`
+        : "";
+
+      el.innerHTML = `
+        <div style="font-size:0.84rem;margin-bottom:8px;color:var(--muted);">
+          اليوم: <strong>${day}</strong> • الفصول المكلفة: <strong>${totalAssigned} / ${totalSlots}</strong>
+        </div>
+        <table class="summary-table">
+          <thead>
+            <tr>
+              <th>الحصة</th>
+              <th>الغياب / التقديم</th>
+              <th>المكلف لكل فصل</th>
+            </tr>
+          </thead>
+          <tbody>${rows}</tbody>
+        </table>
+        ${advSummary}
+      `;
+    }
+
+    function exportSummaryTxt() {
+      const day = state.day;
+      const maxP = state.mode;
+      const absents = state.absentsByDay[day] || [];
+      const dayAssign = state.assignments[day] || {};
+      const advList = getAutoAdvancements(day);
+      const externalSet = new Set(state.externalTeachers);
+
+      let lines = [];
+      lines.push(`جدول الانتظار - يوم ${day} (${maxP} حصص)`);
+      lines.push(`الغائبون: ${absents.length ? absents.join("، ") : "لا يوجد"}`);
+      lines.push(`معلمون من خارج الجدول: ${state.externalTeachers.length ? state.externalTeachers.join("، ") : "لا يوجد"}`);
+      lines.push(`المستبعدون: ${Array.from(state.excludedSet).length ? Array.from(state.excludedSet).join("، ") : "لا يوجد"}`);
+      lines.push(`قاعدة تكرار اليوم: ${state.repeatDayMode === "prevent" ? "منع التكرار" : "مسموح كخيار"}`);
+      if (advList.length > 0) {
+        lines.push(`${getExitLabel()}: ${advList.map(a => `فصل ${a.cls} (غياب الحصة ${a.fromPeriod}: ${a.absentTeacher}) -> الحصة ${a.toPeriod} مع ${a.advTeacher || "غير متاح"}`).join(" | ")}`);
+      }
+      lines.push("=".repeat(75));
+      for (let p = 1; p <= maxP; p++) {
+        const slots = getAbsentSlotsInPeriod(day, p);
+        const periodAssign = dayAssign[p] || {};
+        if (slots.length === 0) {
+          lines.push(`الحصة ${p} | الغياب: لا يوجد | المكلف: غير محدد`);
+        } else {
+          const detail = slots.map((s, idx) => {
+            const src = s.isAdvanced ? `${s.cls} [مقدّم من ${s.fromPeriod} مع ${s.advTeacher}]` : `${s.cls} (${s.teacher})`;
+            const rawAssigned = periodAssign[s.slotKey];
+            const assigned = rawAssigned
+              ? (externalSet.has(rawAssigned) ? `${rawAssigned} [خارج الجدول]` : rawAssigned)
+              : "غير محدد";
+            return `[${idx + 1}] ${src} -> المكلف: ${assigned}`;
+          }).join(" | ");
+          lines.push(`الحصة ${p} | ${detail}`);
+        }
+      }
+
+      
+      if (window.AndroidBridge && typeof window.AndroidBridge.saveTextFile === "function") {
+        window.AndroidBridge.saveTextFile(`انتظار_${day}_${maxP}حصص.txt`, lines.join("\n") + "\n");
+        return;
+      }
+
+      const blob = new Blob([lines.join("\n") + "\n"], { type: "text/plain;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `انتظار_${day}_${maxP}حصص_v4.2.txt`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+
+    const STORAGE_KEY = "smart_waitlist_v4_2_state_v1";
+
+    function saveStateToStorage() {
+      try {
+        const payload = {
+          day: state.day,
+          mode: state.mode,
+          earlyExitRule: state.earlyExitRule,
+          repeatDayMode: state.repeatDayMode,
+          consecMode: state.consecMode,
+          excludedList: Array.from(state.excludedSet),
+          externalTeachers: state.externalTeachers,
+          absentsByDay: state.absentsByDay,
+          assignments: state.assignments
+        };
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+      } catch (err) {
+        // Ignore storage quota or private mode errors
+      }
+    }
+
+    function loadStateFromStorage() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const p = JSON.parse(raw);
+        if (!p || typeof p !== "object") return;
+        if (typeof p.day === "string") state.day = p.day;
+        if (typeof p.mode === "number") state.mode = p.mode;
+        if (typeof p.earlyExitRule === "string") state.earlyExitRule = p.earlyExitRule;
+        if (typeof p.repeatDayMode === "string") state.repeatDayMode = p.repeatDayMode;
+        if (typeof p.consecMode === "string") state.consecMode = p.consecMode;
+        if (Array.isArray(p.excludedList)) state.excludedSet = new Set(p.excludedList);
+        if (Array.isArray(p.externalTeachers)) state.externalTeachers = p.externalTeachers;
+        if (p.absentsByDay && typeof p.absentsByDay === "object") {
+          state.absentsByDay = Object.assign({
+            "الأحد": [],
+            "الإثنين": [],
+            "الثلاثاء": [],
+            "الأربعاء": [],
+            "الخميس": []
+          }, p.absentsByDay);
+        }
+        if (p.assignments && typeof p.assignments === "object") {
+          state.assignments = Object.assign({
+            "الأحد": {},
+            "الإثنين": {},
+            "الثلاثاء": {},
+            "الأربعاء": {},
+            "الخميس": {}
+          }, p.assignments);
+        }
+      } catch (err) {
+        // Ignore malformed storage data
+      }
+    }
+
+    function syncControlsFromState() {
+      const dEl = document.getElementById("daySelect");
+      const mEl = document.getElementById("modeSelect");
+      const eEl = document.getElementById("earlyExitRule");
+      const rEl = document.getElementById("repeatDayRule");
+      const cEl = document.getElementById("strictConsec");
+      if (dEl) dEl.value = state.day;
+      if (mEl) mEl.value = String(state.mode);
+      if (eEl) eEl.value = state.earlyExitRule;
+      if (rEl) rEl.value = state.repeatDayMode;
+      if (cEl) cEl.value = state.consecMode;
+    }
+
+    function resetAllSavedData() {
+      try { localStorage.removeItem(STORAGE_KEY); } catch (err) {}
+      state.day = "الإثنين";
+      state.mode = 6;
+      state.earlyExitRule = "none";
+      state.repeatDayMode = "prevent";
+      state.consecMode = "warn";
+      state.excludedSet = new Set(DEFAULT_EXCLUDED);
+      state.externalTeachers = [];
+      state.absentsByDay = { "الأحد": [], "الإثنين": [], "الثلاثاء": [], "الأربعاء": [], "الخميس": [] };
+      state.assignments = { "الأحد": {}, "الإثنين": {}, "الثلاثاء": {}, "الأربعاء": {}, "الخميس": {} };
+      syncControlsFromState();
+      renderAll();
+    }
+
+
+    function sortClassCodes(a, b) {
+      const mA = String(a).match(/^(\d+)(.*)$/);
+      const mB = String(b).match(/^(\d+)(.*)$/);
+      if (mA && mB) {
+        const nA = Number(mA[1]), nB = Number(mB[1]);
+        if (nA !== nB) return nA - nB;
+        return mA[2].localeCompare(mB[2], "ar");
+      }
+      return String(a).localeCompare(String(b), "ar");
+    }
+
+    function getAllClassesInDay(day, maxP) {
+      const clsSet = new Set();
+      for (const t of TEACHERS) {
+        const dMap = t.schedule[day] || {};
+        for (let p = 1; p <= maxP; p++) {
+          const c = (dMap[p] || "").trim();
+          if (c) clsSet.add(c);
+        }
+      }
+      const advList = getAutoAdvancements(day);
+      for (const item of advList) {
+        if (item.cls && item.toPeriod <= maxP) clsSet.add(item.cls);
+      }
+      return Array.from(clsSet).sort(sortClassCodes);
+    }
+
+    function buildClassPeriodMatrix(day, maxP) {
+      const absSet = new Set(state.absentsByDay[day] || []);
+      const dayAssign = state.assignments[day] || {};
+      const advList = getAutoAdvancements(day);
+
+      const matrix = {};
+      for (const t of TEACHERS) {
+        const dMap = t.schedule[day] || {};
+        for (let p = 1; p <= maxP; p++) {
+          const c = (dMap[p] || "").trim();
+          if (!c) continue;
+          if (!matrix[c]) matrix[c] = {};
+          matrix[c][p] = {
+            baseTeacher: t.name,
+            isAbsent: absSet.has(t.name),
+            waitTeacher: null,
+            advFrom: null,
+            advTo: null,
+            advTeacher: null,
+            coveredByAdv: false
+          };
+        }
+      }
+
+      for (const [pStr, pSlots] of Object.entries(dayAssign)) {
+        const p = Number(pStr);
+        if (p > maxP || !pSlots) continue;
+        for (const [sKey, tName] of Object.entries(pSlots)) {
+          if (!tName) continue;
+          const cls = sKey.split("__")[0].replace(/^مقدّم\d+_/, "");
+          if (matrix[cls] && matrix[cls][p]) {
+            matrix[cls][p].waitTeacher = tName;
+          }
+        }
+      }
+
+      for (const item of advList) {
+        if (!item.advTeacher) continue;
+        const c = item.cls;
+        if (!c || !matrix[c]) continue;
+        if (item.toPeriod <= maxP) {
+          if (!matrix[c][item.toPeriod]) {
+            matrix[c][item.toPeriod] = {
+              baseTeacher: item.absentTeacher,
+              isAbsent: true,
+              waitTeacher: null,
+              advFrom: item.fromPeriod,
+              advTo: null,
+              advTeacher: item.advTeacher,
+              coveredByAdv: true
+            };
+          } else {
+            matrix[c][item.toPeriod].advFrom = item.fromPeriod;
+            matrix[c][item.toPeriod].advTeacher = item.advTeacher;
+            matrix[c][item.toPeriod].coveredByAdv = true;
+          }
+        }
+        if (item.fromPeriod && item.fromPeriod <= maxP && matrix[c][item.fromPeriod] && matrix[c][item.fromPeriod].baseTeacher === item.advTeacher) {
+          matrix[c][item.fromPeriod].advTo = item.toPeriod;
+          matrix[c][item.fromPeriod].advTeacher = item.advTeacher;
+        }
+      }
+
+      return matrix;
+    }
+
+    function renderDaySchedule() {
+      const day = state.day;
+      const maxP = state.mode;
+      const titleEl = document.getElementById("dayScheduleTitle");
+      const badgeEl = document.getElementById("dayScheduleCountBadge");
+      const bodyEl = document.getElementById("dayScheduleBody");
+      if (!titleEl || !bodyEl) return;
+
+      titleEl.textContent = `جدول جميع الفصول — يوم ${day} (${maxP} حصص)`;
+
+      const q = ((document.getElementById("dayScheduleSearch") && document.getElementById("dayScheduleSearch").value) || "").trim();
+      const filterMode = (document.getElementById("dayScheduleFilter") && document.getElementById("dayScheduleFilter").value) || "all";
+
+      const allClasses = getAllClassesInDay(day, maxP);
+      const matrix = buildClassPeriodMatrix(day, maxP);
+
+      const filteredClasses = allClasses.filter(cls => {
+        const pMap = matrix[cls] || {};
+        let hasAbsent = false;
+        let hasWait = false;
+        let hasUnassignedAbsent = false;
+
+        for (let p = 1; p <= maxP; p++) {
+          const cell = pMap[p];
+          if (!cell) continue;
+          if (cell.isAbsent) {
+            hasAbsent = true;
+            // If advanced away from this period, it doesn't need standby in fromPeriod
+            const movedAway = (cell.advTo !== null && cell.advTo !== p);
+            if (!movedAway && !cell.waitTeacher) {
+              hasUnassignedAbsent = true;
+            }
+          }
+          if (cell.waitTeacher) {
+            hasWait = true;
+          }
+        }
+
+        if (filterMode === "has_absent" && !hasAbsent) return false;
+        if (filterMode === "has_wait" && !hasWait) return false;
+        if (filterMode === "unassigned_absent" && !hasUnassignedAbsent) return false;
+
+        if (q) {
+          const matchCls = cls.includes(q);
+          const matchTeacher = Object.values(pMap).some(cell =>
+            cell && (
+              (cell.baseTeacher && cell.baseTeacher.includes(q)) ||
+              (cell.waitTeacher && cell.waitTeacher.includes(q)) ||
+              (cell.advTeacher && cell.advTeacher.includes(q))
+            )
+          );
+          if (!matchCls && !matchTeacher) return false;
+        }
+        return true;
+      });
+
+      badgeEl.textContent = `${filteredClasses.length} / ${allClasses.length} فصل`;
+
+      if (filteredClasses.length === 0) {
+        bodyEl.innerHTML = `<div class="empty-slot">لا توجد فصول مطابقة للبحث أو التصفية في يوم ${day}.</div>`;
+        return;
+      }
+
+      const periodHeaders = [];
+      for (let p = 1; p <= maxP; p++) {
+        periodHeaders.push(`<th>الحصة ${p}</th>`);
+      }
+
+      const rowsHtml = filteredClasses.map(cls => {
+        const pMap = matrix[cls] || {};
+        const cellsHtml = [];
+
+        for (let p = 1; p <= maxP; p++) {
+          const cell = pMap[p];
+          if (!cell) {
+            cellsHtml.push(`<td><span class="free-dash">—</span></td>`);
+            continue;
+          }
+
+          let inner = "";
+          if (cell.coveredByAdv && cell.advTeacher) {
+            inner += `<div><span class="cls-badge" style="background:var(--adv-bg);color:var(--adv-text);border-color:var(--adv-border);">مقدّم (${cell.advTeacher}) بدلاً من غياب ${cell.baseTeacher}</span></div>`;
+          } else if (cell.isAbsent) {
+            inner += `<div><span class="cls-badge" style="background:var(--danger-bg);color:var(--danger);border-color:#fecaca;">غائب: ${cell.baseTeacher}</span></div>`;
+          } else {
+            inner += `<div><span class="cls-badge">${cell.baseTeacher}</span></div>`;
+          }
+
+          if (cell.waitTeacher) {
+            inner += `<div><span class="wait-badge">انتظار : ${cell.waitTeacher}</span></div>`;
+          }
+
+          if (cell.advTo !== null && cell.advTo !== p) {
+            inner += `<div><span class="adv-work-badge">مقدّم إلى حصة ${cell.advTo}${cell.advTeacher ? " (" + cell.advTeacher + ")" : ""}</span></div>`;
+          } else if (cell.advFrom !== null && cell.advFrom !== p) {
+            inner += `<div><span class="adv-work-badge">مقدّم من حصة ${cell.advFrom}${cell.advTeacher ? " (" + cell.advTeacher + ")" : ""}</span></div>`;
+          }
+
+          cellsHtml.push(`<td>${inner}</td>`);
+        }
+
+        return `
+          <tr>
+            <td class="teacher-name-cell">فصل ${cls}</td>
+            ${cellsHtml.join("")}
+          </tr>
+        `;
+      }).join("");
+
+      bodyEl.innerHTML = `
+        <div class="table-scroll">
+          <table class="day-sched-table">
+            <thead>
+              <tr>
+                <th>الفصل</th>
+                ${periodHeaders.join("")}
+              </tr>
+            </thead>
+            <tbody>${rowsHtml}</tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    function renderAll() {
+      renderAbsentChecklist();
+      renderPresetExternalChecklist();
+      renderExternalChips();
+      renderExcludedChips();
+      renderExcludedManager();
+      renderAdvancementBanner();
+      renderPeriods();
+      renderSummary();
+      renderDaySchedule();
+      saveStateToStorage();
+    }
+
+    document.getElementById("daySelect").addEventListener("change", (e) => {
+      state.day = e.target.value;
+      if (state.day === "الأحد" && state.mode === 6) {
+        state.mode = 7;
+        const mEl = document.getElementById("modeSelect");
+        if (mEl) mEl.value = "7";
+      } else if (state.day !== "الأحد" && state.mode === 7) {
+        state.mode = 6;
+        const mEl = document.getElementById("modeSelect");
+        if (mEl) mEl.value = "6";
+      }
+      renderAll();
+    });
+    document.getElementById("modeSelect").addEventListener("change", (e) => {
+      state.mode = Number(e.target.value);
+      renderAll();
+    });
+    document.getElementById("earlyExitRule").addEventListener("change", (e) => {
+      state.earlyExitRule = e.target.value;
+      pruneInvalidAssignmentsForDay(state.day);
+      renderAll();
+    });
+    document.getElementById("repeatDayRule").addEventListener("change", (e) => {
+      state.repeatDayMode = e.target.value;
+      renderAll();
+    });
+    document.getElementById("strictConsec").addEventListener("change", (e) => {
+      state.consecMode = e.target.value;
+      renderAll();
+    });
+
+    loadStateFromStorage();
+    syncControlsFromState();
+    renderAll();
+  </script>
+</body>
+</html>
